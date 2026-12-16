@@ -518,51 +518,15 @@ async function deleteCurrentClient() {
 
 // ---------------- TELEGRAM DISPATCHER & MATERIALS ----------------
 
-const MATERIALS_I18N = {
-    en: {
-        screening_pdf: { title: "Pre-Session Screening Questionnaire (PDF)", category: "Preparation" },
-        checklist_pdf: { title: "Session Readiness Checklist (PDF)", category: "Setting" },
-        wcs_pdf: { title: "Rosalind Watts Connectedness Scale WCS (PDF)", category: "Diagnostics" },
-        post_01_difficult: { title: "Field Guide: Difficult Experiences (Dive In)", category: "Client Education" },
-        post_02_framing: { title: "Priming: Trust, Let Go, Be Open", category: "Client Education" },
-        post_03_music: { title: "Music as a Hidden Pharmacological Agent", category: "Setting & Sound" },
-        post_04_neuroplasticity: { title: "Neuroplasticity Window & Integration", category: "Integration" },
-        post_05_holding: { title: "Non-Directive Spaceholding Guide", category: "Methodology" },
-        guide_prep: { title: "Facilitator Guide: Preparation Meetings", category: "Clinical Protocol" },
-        guide_nav: { title: "Facilitator Guide: Session Day & Navigation", category: "Clinical Protocol" },
-        guide_integ: { title: "Facilitator Guide: Post-Session Integration", category: "Clinical Protocol" }
-    },
-    bg: {
-        screening_pdf: { title: "Анкета за предварителен скрининг (PDF)", category: "Подготовка" },
-        checklist_pdf: { title: "Чек-лист за готовност за сесия (PDF)", category: "Обстановка" },
-        wcs_pdf: { title: "Скала за свързаност на Розалинд Уотс WCS (PDF)", category: "Диагностика" },
-        post_01_difficult: { title: "Памятка: Работа с трудни преживявания (Dive In)", category: "Обучение" },
-        post_02_framing: { title: "Нагласа: Доверявай се, Отпусни контрола", category: "Обучение" },
-        post_03_music: { title: "Музиката като скрит фармакологичен агент", category: "Музика & Звук" },
-        post_04_neuroplasticity: { title: "Прозорец на невропластичност и интеграция", category: "Интеграция" },
-        post_05_holding: { title: "Недирективно задържане на пространството", category: "Методология" },
-        guide_prep: { title: "Ръководство: Подготвителни срещи", category: "Клиничен протокол" },
-        guide_nav: { title: "Ръководство: Ден на сесията и навигация", category: "Клиничен протокол" },
-        guide_integ: { title: "Ръководство: Послесесийна интеграция", category: "Клиничен протокол" }
-    }
-};
-
 async function loadMaterials() {
     try {
         const lang = window.currentLang || 'ru';
         const res = await fetch(`/api/materials?lang=${lang}`);
         materialsCatalog = await res.json();
 
-        const localizedDict = MATERIALS_I18N[lang] || {};
-
         materialsCatalog.forEach(m => {
-            if (localizedDict[m.id]) {
-                m.display_title = localizedDict[m.id].title;
-                m.display_category = localizedDict[m.id].category;
-            } else {
-                m.display_title = m.title;
-                m.display_category = m.category;
-            }
+            m.display_title = m.title;
+            m.display_category = m.category;
         });
 
         const select = document.getElementById('tgMaterialSelect');
@@ -574,6 +538,10 @@ async function loadMaterials() {
         }
 
         renderLibraryMenu();
+
+        if (currentViewingMaterial) {
+            await viewMaterial(currentViewingMaterial.id);
+        }
     } catch (e) {
         console.error('Error loading materials:', e);
     }
@@ -794,7 +762,7 @@ function renderLibraryMenu() {
     container.innerHTML = materialsCatalog.map(m => `
         <button class="library-item-btn ${currentViewingMaterial?.id === m.id ? 'active' : ''}" 
                 onclick="viewMaterial('${m.id}')">
-            <i data-lucide="${m.type === 'pdf' ? 'file-text' : m.type === 'post' ? 'file-edit' : 'book-open'}"></i>
+            <i data-lucide="${m.type === 'form' ? 'clipboard-check' : m.type === 'post' ? 'file-text' : 'book-open'}"></i>
             <span>${m.display_title || m.title}</span>
         </button>
     `).join('');
@@ -815,51 +783,139 @@ async function viewMaterial(materialId) {
     actionsEl.style.display = 'flex';
 
     document.getElementById('btnDownloadDoc').onclick = () => {
-        window.open(`/api/materials/${mat.id}/download`, '_blank');
+        window.print();
     };
     document.getElementById('btnSendDocTg').onclick = () => {
         quickSend(mat.id);
     };
 
-    if (mat.type === 'pdf') {
-        const descText = window.currentLang === 'en' ? 'Clinical PDF Document ready for printing or direct delivery via Telegram.' : window.currentLang === 'bg' ? 'Клиничен PDF документ за печат или директно изпращане в Telegram.' : 'PDF документ готов для печати или отправки клиенту в Telegram.';
-        const dlBtn = window.currentLang === 'en' ? 'Download PDF' : window.currentLang === 'bg' ? 'Изтегли PDF' : 'Открыть / Скачать PDF';
-        const tgBtn = window.currentLang === 'en' ? 'Send via Telegram' : window.currentLang === 'bg' ? 'Изпрати в Telegram' : 'Отправить клиенту через Telegram';
-
-        contentEl.innerHTML = `
-            <div class="alert alert-info">
-                <strong>PDF:</strong> ${mat.description}
-            </div>
-            <p>${descText}</p>
-            <div style="margin-top: 20px; display: flex; gap: 12px;">
-                <a href="/api/materials/${mat.id}/download" class="btn btn-primary" target="_blank"><i data-lucide="download"></i> ${dlBtn}</a>
-                <button class="btn btn-secondary" onclick="quickSend('${mat.id}')"><i data-lucide="send"></i> ${tgBtn}</button>
-            </div>
-        `;
-        if (window.lucide) window.lucide.createIcons();
-    } else {
-        try {
-            const lang = window.currentLang || 'ru';
-            const res = await fetch(`/api/materials/${mat.id}/content?lang=${lang}`);
-            const data = await res.json();
-            contentEl.innerHTML = formatMarkdownText(data.content);
-        } catch (e) {
-            contentEl.innerHTML = `<p class="text-muted">Could not load document text.</p>`;
-        }
+    try {
+        const lang = window.currentLang || 'ru';
+        const res = await fetch(`/api/materials/${mat.id}/content?lang=${lang}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        contentEl.innerHTML = formatMarkdownText(data.content);
+    } catch (e) {
+        contentEl.innerHTML = `<p class="text-muted">Could not load document text.</p>`;
     }
+}
+
+function escapeHtmlText(str) {
+    return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function formatInlineMarkdown(str) {
+    return escapeHtmlText(str)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`(.+?)`/g, '<code>$1</code>');
 }
 
 function formatMarkdownText(md) {
     if (!md) return '';
-    let html = md
-        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
-        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
-        .replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>')
-        .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/gim, '<em>$1</em>')
-        .replace(/\n\n/gim, '<br><br>');
-    return html;
+    const lines = md.replace(/\r\n/g, '\n').split('\n');
+    const out = [];
+    let inUl = false;
+    let inOl = false;
+    let inTable = false;
+    let tableRows = [];
+
+    const closeLists = () => {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (inOl) { out.push('</ol>'); inOl = false; }
+    };
+
+    const flushTable = () => {
+        if (!inTable || tableRows.length === 0) return;
+        let html = '<table class="table" style="width:100%; border-collapse:collapse; margin: 12px 0;">';
+        tableRows.forEach((row, idx) => {
+            if (idx === 1 && row.every(c => /^:?-{2,}:?$/.test(c.trim()))) return;
+            const tag = idx === 0 ? 'th' : 'td';
+            html += '<tr>' + row.map(c => `<${tag} style="border:1px solid var(--border); padding:6px 10px; text-align:left;">${formatInlineMarkdown(c.trim())}</${tag}>`).join('') + '</tr>';
+        });
+        html += '</table>';
+        out.push(html);
+        inTable = false;
+        tableRows = [];
+    };
+
+    for (const rawLine of lines) {
+        const trimmed = rawLine.trim();
+
+        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+            closeLists();
+            inTable = true;
+            tableRows.push(trimmed.slice(1, -1).split('|'));
+            continue;
+        } else {
+            flushTable();
+        }
+
+        if (!trimmed) {
+            closeLists();
+            continue;
+        }
+        if (/^---+$/.test(trimmed)) {
+            closeLists();
+            out.push('<hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">');
+            continue;
+        }
+        if (trimmed.startsWith('### ')) {
+            closeLists();
+            out.push(`<h3>${formatInlineMarkdown(trimmed.slice(4))}</h3>`);
+            continue;
+        }
+        if (trimmed.startsWith('## ')) {
+            closeLists();
+            out.push(`<h2>${formatInlineMarkdown(trimmed.slice(3))}</h2>`);
+            continue;
+        }
+        if (trimmed.startsWith('# ')) {
+            closeLists();
+            out.push(`<h1>${formatInlineMarkdown(trimmed.slice(2))}</h1>`);
+            continue;
+        }
+        if (trimmed.startsWith('> ')) {
+            closeLists();
+            out.push(`<blockquote>${formatInlineMarkdown(trimmed.slice(2))}</blockquote>`);
+            continue;
+        }
+
+        const cbMatch = trimmed.match(/^- \[([ xX])\]\s+(.*)$/);
+        if (cbMatch) {
+            if (inOl) { out.push('</ol>'); inOl = false; }
+            if (!inUl) { out.push('<ul style="list-style:none; padding-left:4px;">'); inUl = true; }
+            const checked = cbMatch[1].toLowerCase() === 'x' ? 'checked' : '';
+            out.push(`<li style="margin:4px 0;"><label style="display:flex; gap:8px; align-items:flex-start; cursor:pointer;"><input type="checkbox" ${checked} style="margin-top:4px;"> <span>${formatInlineMarkdown(cbMatch[2])}</span></label></li>`);
+            continue;
+        }
+
+        const ulMatch = rawLine.match(/^\s*[-*]\s+(.*)$/);
+        if (ulMatch) {
+            if (inOl) { out.push('</ol>'); inOl = false; }
+            if (!inUl) { out.push('<ul>'); inUl = true; }
+            out.push(`<li style="margin:4px 0;">${formatInlineMarkdown(ulMatch[1])}</li>`);
+            continue;
+        }
+
+        const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+        if (olMatch) {
+            if (inUl) { out.push('</ul>'); inUl = false; }
+            if (!inOl) { out.push('<ol>'); inOl = true; }
+            out.push(`<li style="margin:4px 0;">${formatInlineMarkdown(olMatch[1])}</li>`);
+            continue;
+        }
+
+        closeLists();
+        out.push(`<p style="margin:8px 0;">${formatInlineMarkdown(trimmed)}</p>`);
+    }
+
+    closeLists();
+    flushTable();
+    return out.join('\n');
 }
 
 function openWcsForClient() {

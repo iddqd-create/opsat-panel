@@ -183,7 +183,7 @@ const TRANSLATIONS = {
         dossier_empty_title: "Выберите клиента из списка",
         dossier_empty_desc: "Здесь отобразится полная клиническая карта, стадия протокола, результаты тестирования WCS и логи сессий.",
         btn_edit: "Редактировать",
-        btn_send_tg_client: "Отправить файл в TG",
+        btn_send_tg_client: "Отправить в TG",
         tab_overview: "Обзор и анамнез",
         tab_sessions: "Сессии и логи",
         tab_wcs_dyn: "Шкала WCS (Динамика)",
@@ -228,7 +228,7 @@ const TRANSLATIONS = {
         opt_choose_mat: "-- Выберите файл или статью --",
         lbl_caption: "3. Сопроводительное сообщение клиенту:",
         caption_quick: "Быстрые шаблоны:",
-        btn_send_tg: "Отправить файл клиенту в Telegram",
+        btn_send_tg: "Отправить материал клиенту в Telegram",
         card_started_users: "Клиенты, написавшие боту (/start)",
         btn_refresh: "Обновить",
         card_tg_history: "История отправки",
@@ -237,7 +237,7 @@ const TRANSLATIONS = {
         lib_title: "Клиническая библиотека OSPAT",
         lib_sub: "Руководства, статьи, протоколы фасилитации и образовательные посты",
         lib_placeholder: "Выберите документ из списка слева",
-        btn_download: "Скачать",
+        btn_download: "Печать / PDF",
         btn_send_tg_doc: "Отправить в Telegram"
     },
 
@@ -420,7 +420,7 @@ const TRANSLATIONS = {
         dossier_empty_title: "Select a client from the list",
         dossier_empty_desc: "The full clinical card, protocol stage, WCS scores, and session logs will be displayed here.",
         btn_edit: "Edit",
-        btn_send_tg_client: "Send TG File",
+        btn_send_tg_client: "Send in TG",
         tab_overview: "Overview & Intake",
         tab_sessions: "Sessions & Logs",
         tab_wcs_dyn: "WCS Connectedness Scale",
@@ -465,7 +465,7 @@ const TRANSLATIONS = {
         opt_choose_mat: "-- Select file or educational post --",
         lbl_caption: "3. Accompanying Message:",
         caption_quick: "Quick Templates:",
-        btn_send_tg: "Send File to Client in Telegram",
+        btn_send_tg: "Send Material to Client in Telegram",
         card_started_users: "Clients Who Interacted with Bot (/start)",
         btn_refresh: "Refresh",
         card_tg_history: "Dispatch History",
@@ -474,7 +474,7 @@ const TRANSLATIONS = {
         lib_title: "OSPAT Clinical Knowledge Base",
         lib_sub: "Facilitator field manuals, clinical protocols, and client education materials",
         lib_placeholder: "Select a document from the left sidebar",
-        btn_download: "Download",
+        btn_download: "Print / PDF",
         btn_send_tg_doc: "Send via Telegram"
     },
 
@@ -657,7 +657,7 @@ const TRANSLATIONS = {
         dossier_empty_title: "Изберете клиент от списъка",
         dossier_empty_desc: "Тук ще се визуализира пълното клинично досие, стадият на протокола, WCS резултатите и логовете.",
         btn_edit: "Редактирай",
-        btn_send_tg_client: "Изпрати файл в TG",
+        btn_send_tg_client: "Изпрати в TG",
         tab_overview: "Общ преглед и анамнеза",
         tab_sessions: "Сесии и дневници",
         tab_wcs_dyn: "Скала WCS (Динамика)",
@@ -702,7 +702,7 @@ const TRANSLATIONS = {
         opt_choose_mat: "-- Изберете файл или образователна статия --",
         lbl_caption: "3. Придружаващо съобщение към клиента:",
         caption_quick: "Бързи шаблони:",
-        btn_send_tg: "Изпрати файл на клиента в Telegram",
+        btn_send_tg: "Изпрати материал на клиента в Telegram",
         card_started_users: "Клиенти, писали на бота (/start)",
         btn_refresh: "Обнови",
         card_tg_history: "История на изпращанията",
@@ -711,7 +711,7 @@ const TRANSLATIONS = {
         lib_title: "Клинична библиотека OSPAT",
         lib_sub: "Ръководства, статии, протоколи за фасилитиране и обучителни материали",
         lib_placeholder: "Изберете документ от списъка вляво",
-        btn_download: "Изтегли",
+        btn_download: "Печат / PDF",
         btn_send_tg_doc: "Изпрати в Telegram"
     }
 };

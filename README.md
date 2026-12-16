@@ -21,7 +21,7 @@ It streamlines the complete therapeutic journey across **Preparation**, **Sessio
   - **Integration (Days 1 to 28):** 30-day decision moratorium, somatic restoration, meaning translation, and actionable behavioral anchors.
 - **Real-Time Session Event Logger:** Record dosage administration, vitals, emotional releases, somatic shifts, and client statements with precise elapsed timestamps.
 - **Crisis Intervention Quick Cards:** Instant guidance for common challenging session dynamics (panic loops, somatic purging, ego dissolution resistance).
-- **Automated Client Document Delivery:** Transmit PDF preparation checklists, screening questionnaires, and guidance sheets straight to clients' Telegram accounts.
+- **Built-In Multilingual Clinical Library & Telegram Delivery:** All screening questionnaires, readiness checklists, WCS scale, client memos, and facilitator field guides are embedded directly in the app as localized text (EN / RU / BG) with interactive reading, Print/PDF export, and one-click Telegram dispatch.
 - **Multilingual UI (EN / RU / BG):** Instant single-click language toggle across all panels, assessment scales, and forms.
 - **Strict Local Privacy:** Operates entirely on your local machine using SQLite. No client records or session notes are ever transmitted to third-party clouds.
 
@@ -43,8 +43,8 @@ http://127.0.0.1:8000
 
 1. Clone or download the repository:
    ```bash
-   git clone https://github.com/your-username/ospat.git
-   cd ospat
+   git clone https://github.com/iddqd-create/opsat-panel.git
+   cd opsat-panel
    ```
 
 2. (Recommended) Create and activate a virtual environment:
@@ -88,7 +88,7 @@ To enable one-click document dispatching to clients:
 3. **Client Pairing & Material Dispatch:**
    - Have your client start your bot by pressing **Start** in Telegram.
    - Navigate to the **Send to TG** tab in OSPAT and click **Recent Chats**.
-   - Select the participant, choose the material (e.g. *Screening Questionnaire*, *Session Readiness Checklist*, or *Integration Guide*), and click **Send Document**.
+   - Select the participant, choose the material (e.g. *Screening Questionnaire*, *Session Readiness Checklist*, or *Integration Guide*), and click **Send Material**.
 
 ---
 
@@ -99,6 +99,7 @@ OSPAT-main/
 ├── app/
 │   ├── database.py             # SQLite data access layer
 │   ├── main.py                 # FastAPI backend endpoints & routing
+│   ├── materials_data.py       # Embedded multilingual materials & guides (EN, RU, BG)
 │   ├── telegram_service.py     # Asynchronous Telegram Bot API client
 │   ├── static/
 │   │   ├── css/styles.css      # Dark clinical dashboard styling
@@ -109,8 +110,6 @@ OSPAT-main/
 │   │       └── wcs_tool.js     # Connectedness psychometric calculator
 │   └── templates/
 │       └── index.html          # Single-page clinical application template
-├── clinical-materials/         # Reference manuals and screening templates
-├── session-materials/          # Multilingual PDF checklists and field guides
 ├── docs/
 │   └── screenshots/            # Working panel screenshots
 ├── run_app.py                  # Python launcher with automatic browser opening
