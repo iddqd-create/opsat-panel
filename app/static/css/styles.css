@@ -2515,3 +2515,86 @@ textarea.form-control {
     margin-right: 4px;
     vertical-align: -2px;
 }
+
+/* ==========================================================================
+   Print / PDF Stylesheet (Fallback for direct Ctrl+P)
+   ========================================================================== */
+@media print {
+    @page {
+        size: A4;
+        margin: 14mm 15mm 16mm 15mm;
+    }
+
+    html, body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .app-sidebar,
+    .modal-backdrop,
+    .library-sidebar,
+    #libraryDocActions,
+    #tab-library > .section-header,
+    .tab-content:not(.active),
+    .btn,
+    button {
+        display: none !important;
+    }
+
+    .app-layout,
+    .app-container,
+    .library-layout,
+    .library-viewer,
+    .library-card,
+    .library-card .card-body {
+        display: block !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .library-card .card-header {
+        border-bottom: 2px solid #5b3e8c !important;
+        padding: 0 0 8px 0 !important;
+        margin-bottom: 14px !important;
+        background: transparent !important;
+    }
+
+    .markdown-body,
+    .markdown-body h1,
+    .markdown-body h2,
+    .markdown-body h3,
+    .markdown-body p,
+    .markdown-body li,
+    .markdown-body td,
+    .markdown-body th,
+    .markdown-body blockquote {
+        color: #111827 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .markdown-body table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    .markdown-body th,
+    .markdown-body td {
+        border: 1px solid #9ca3af !important;
+        padding: 5px 8px !important;
+    }
+
+    .markdown-body blockquote {
+        border-left: 3.5px solid #5b3e8c !important;
+        background: #f5f3ff !important;
+        padding: 8px 12px !important;
+    }
+}

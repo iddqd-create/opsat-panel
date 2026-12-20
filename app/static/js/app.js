@@ -783,7 +783,11 @@ async function viewMaterial(materialId) {
     actionsEl.style.display = 'flex';
 
     document.getElementById('btnDownloadDoc').onclick = () => {
-        window.print();
+        printElementContent(
+            mat.display_title || mat.title,
+            mat.display_category || mat.category || '',
+            contentEl
+        );
     };
     document.getElementById('btnSendDocTg').onclick = () => {
         quickSend(mat.id);
@@ -834,7 +838,7 @@ function formatMarkdownText(md) {
         tableRows.forEach((row, idx) => {
             if (idx === 1 && row.every(c => /^:?-{2,}:?$/.test(c.trim()))) return;
             const tag = idx === 0 ? 'th' : 'td';
-            html += '<tr>' + row.map(c => `<${tag} style="border:1px solid var(--border); padding:6px 10px; text-align:left;">${formatInlineMarkdown(c.trim())}</${tag}>`).join('') + '</tr>';
+            html += '<tr>' + row.map(c => `<${tag} style="border:1px solid var(--border-divider); padding:6px 10px; text-align:left;">${formatInlineMarkdown(c.trim())}</${tag}>`).join('') + '</tr>';
         });
         html += '</table>';
         out.push(html);
@@ -860,7 +864,7 @@ function formatMarkdownText(md) {
         }
         if (/^---+$/.test(trimmed)) {
             closeLists();
-            out.push('<hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">');
+            out.push('<hr style="border:none; border-top:1px solid var(--border-divider); margin:16px 0;">');
             continue;
         }
         if (trimmed.startsWith('### ')) {
@@ -918,6 +922,276 @@ function formatMarkdownText(md) {
     return out.join('\n');
 }
 
+function cloneWithLiveFormState(sourceEl) {
+    const clone = sourceEl.cloneNode(true);
+    const origCheckboxes = sourceEl.querySelectorAll('input[type="checkbox"]');
+    const cloneCheckboxes = clone.querySelectorAll('input[type="checkbox"]');
+    origCheckboxes.forEach((cb, i) => {
+        if (!cloneCheckboxes[i]) return;
+        const box = document.createElement('span');
+        box.className = 'print-checkbox' + (cb.checked ? ' checked' : '');
+        box.textContent = cb.checked ? '✓' : '';
+        cloneCheckboxes[i].replaceWith(box);
+    });
+    // Strip interactive buttons inside cloned content
+    clone.querySelectorAll('button, .btn').forEach(btn => btn.remove());
+    return clone.innerHTML;
+}
+
+function printElementContent(title, category, sourceEl) {
+    if (!sourceEl) return;
+    const bodyHtml = cloneWithLiveFormState(sourceEl);
+    const lang = window.currentLang || 'ru';
+    const dateStr = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'bg' ? 'bg-BG' : 'ru-RU');
+    const safeTitle = escapeHtmlText(title || 'OSPAT Document');
+    const safeCategory = escapeHtmlText(category || '');
+
+    const htmlDoc = `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="UTF-8">
+<title>${safeTitle}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 15mm 16mm 15mm;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-header {
+    border-bottom: 2px solid #5b3e8c;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .print-brand {
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5b3e8c;
+  }
+  .print-meta {
+    font-size: 8.5pt;
+    color: #4b5563;
+    text-align: right;
+  }
+  .print-content h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16pt;
+    color: #111827;
+    margin: 0 0 10px 0;
+    page-break-after: avoid;
+  }
+  .print-content h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 12.5pt;
+    color: #312e81;
+    margin: 16px 0 8px 0;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #d1d5db;
+    page-break-after: avoid;
+  }
+  .print-content h3 {
+    font-size: 11pt;
+    color: #1f2937;
+    margin: 12px 0 6px 0;
+    page-break-after: avoid;
+  }
+  .print-content p {
+    margin: 6px 0;
+    color: #1f2937;
+  }
+  .print-content blockquote {
+    margin: 10px 0;
+    padding: 8px 12px;
+    border-left: 3.5px solid #5b3e8c;
+    background: #f5f3ff;
+    color: #1f2937;
+    font-style: italic;
+    break-inside: avoid;
+  }
+  .print-content ul, .print-content ol {
+    margin: 6px 0 10px 0;
+    padding-left: 20px;
+  }
+  .print-content li {
+    margin: 4px 0;
+    break-inside: avoid;
+  }
+  .print-content label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: default;
+  }
+  .print-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 13px;
+    min-width: 13px;
+    border: 1.4px solid #374151;
+    border-radius: 2px;
+    margin-top: 2px;
+    font-size: 9pt;
+    font-weight: 700;
+    line-height: 1;
+    color: #111827;
+  }
+  .print-checkbox.checked {
+    background: #5b3e8c;
+    border-color: #5b3e8c;
+    color: #ffffff;
+  }
+  .print-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 9.2pt;
+    break-inside: auto;
+  }
+  .print-content tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-content th, .print-content td {
+    border: 1px solid #9ca3af;
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+    color: #111827;
+  }
+  .print-content th {
+    background: #ede9fe;
+    font-weight: 700;
+  }
+  .print-content hr {
+    border: none;
+    border-top: 1px solid #d1d5db;
+    margin: 12px 0;
+  }
+  .print-content code {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 9pt;
+    background: #f3f4f6;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .print-content .checklist-grid {
+    display: block;
+  }
+  .print-content .card {
+    box-shadow: none;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+  .print-content .card-header {
+    background: #f5f3ff;
+    border-bottom: 1px solid #d1d5db;
+    padding: 8px 12px;
+  }
+  .print-content .card-body {
+    padding: 10px 12px;
+  }
+  .print-content .cl-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 9.8pt;
+  }
+  .print-content .cl-sub {
+    margin: 10px 0 6px;
+    font-size: 10.5pt;
+    color: #312e81;
+  }
+  .print-footer {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #d1d5db;
+    font-size: 8pt;
+    color: #6b7280;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="print-header">
+    <div>
+      <div class="print-brand">OSPAT · Open Source Psychedelic-Assisted Therapy</div>
+      ${safeCategory ? `<div style="font-size: 8.5pt; color: #4b5563;">${safeCategory}</div>` : ''}
+    </div>
+    <div class="print-meta">${dateStr}</div>
+  </div>
+  <div class="print-content">${bodyHtml}</div>
+  <div class="print-footer">
+    <span>${safeTitle}</span>
+    <span>OSPAT Clinical Protocol</span>
+  </div>
+</body>
+</html>`;
+
+    const existingFrame = document.getElementById('ospatPrintFrame');
+    if (existingFrame) existingFrame.remove();
+
+    const iframe = document.createElement('iframe');
+    iframe.id = 'ospatPrintFrame';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    iframe.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(iframe);
+
+    iframe.onload = () => {
+        setTimeout(() => {
+            try {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+            } catch (e) {
+                console.error('Print failed:', e);
+                window.print();
+            }
+            setTimeout(() => {
+                if (iframe.parentNode) iframe.remove();
+            }, 60000);
+        }, 120);
+    };
+
+    iframe.srcdoc = htmlDoc;
+}
+
+function printChecklistTool() {
+    const el = document.getElementById('tool-sub-checklist');
+    if (!el) return;
+    const lang = window.currentLang || 'ru';
+    const title = lang === 'en' ? 'Session Readiness Checklist' : lang === 'bg' ? 'Чек-лист за готовност за сесия' : 'Чек-лист готовности к сессии';
+    const cat = lang === 'en' ? 'Preparation / Setting' : lang === 'bg' ? 'Подготовка / Обстановка' : 'Подготовка / Сеттинг';
+    printElementContent(title, cat, el);
+}
+
 function openWcsForClient() {
     switchTab('tools');
     switchToolSub('wcs');
@@ -971,4 +1245,6 @@ window.quickSendForCurrentClient = quickSendForCurrentClient;
 window.loadTelegramHistory = loadTelegramHistory;
 window.loadMaterials = loadMaterials;
 window.viewMaterial = viewMaterial;
+window.printElementContent = printElementContent;
+window.printChecklistTool = printChecklistTool;
 window.openWcsForClient = openWcsForClient;
